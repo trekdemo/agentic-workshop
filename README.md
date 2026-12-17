@@ -39,3 +39,7 @@ and run `/reload-plugins` in a session to pick up the change.
 | Plugin | What it does |
 | --- | --- |
 | `rex-reader` | Read-in-Rex buttons and `/read`: open a reply in a floating Rex window rendered with mdd |
+| `my-skills` | My own skills: `coding`, `commit-messages` |
+| `mattpocock-skills` | Reference: [mattpocock/skills](https://github.com/mattpocock/skills) |
+| `atomic-commits` | Reference: [thoughtbot/atomic-commits-plugin](https://github.com/thoughtbot/atomic-commits-plugin) |
+| `find-skills` | Reference: `skills/find-skills` in [vercel-labs/skills](https://github.com/vercel-labs/skills) |

@@ -1,12 +1,57 @@
 {
   "name": "claude-workshop",
-  "owner": { "name": "Geri" },
-  "metadata": { "description": "Geri's own Claude Code mods and skills" },
+  "owner": {
+    "name": "Gergo Sulymosi"
+  },
+  "metadata": {
+    "description": "Geri's Claude Code mods and skills"
+  },
   "plugins": [
     {
       "name": "rex-reader",
       "source": "./plugins/rex-reader",
-      "description": "Open Claude's replies in a floating Rex window rendered with mdd"
+      "description": "Open Claude's replies in a floating Rex window rendered with https://mddog.dev"
+    },
+    {
+      "name": "my-skills",
+      "source": "./plugins/my-skills",
+      "description": "Personal skills"
+    },
+    {
+      "name": "mattpocock-skills",
+      "description": "Matt Pocock's agent skills for real engineering — grilling, spec/ticket flows, TDD, code review, domain modelling and more. Plug-and-play, not vibe coding.",
+      "author": {
+        "name": "Matt Pocock"
+      },
+      "category": "development",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/mattpocock/skills.git",
+        "sha": "61703f8f71d668e40369940cc95e0d758d02e67b"
+      },
+      "homepage": "https://github.com/mattpocock/skills"
+    },
+    {
+      "name": "atomic-commits",
+      "description": "thoughtbot: commit early and often in atomic increments, keep PRs around ~200 lines",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/thoughtbot/atomic-commits-plugin.git",
+        "sha": "06c9b8ed9979c452a51da466b1d3a0da50be91f2"
+      },
+      "homepage": "https://github.com/thoughtbot/atomic-commits-plugin"
+    },
+    {
+      "name": "find-skills",
+      "description": "Discover and install agent skills (vercel-labs/skills)",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/vercel-labs/skills.git",
+        "sha": "97dc068369c333513f644050f39315cb745d73d4"
+      },
+      "skills": [
+        "./skills/find-skills"
+      ]
     }
   ]
 }
