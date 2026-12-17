@@ -1,0 +1,6 @@
+{
+  "name": "rails",
+  "version": "0.1.0",
+  "description": "Ruby and Rails agents, and a hook that makes Claude generate migrations with bin/rails instead of writing them by hand",
+  "author": { "name": "Geri" }
+}

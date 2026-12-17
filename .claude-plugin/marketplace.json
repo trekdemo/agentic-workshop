@@ -52,6 +52,11 @@
       "skills": [
         "./skills/find-skills"
       ]
+    },
+    {
+      "name": "rails",
+      "source": "./plugins/rails",
+      "description": "Ruby and Rails agents, and a hook that makes Claude generate migrations with bin/rails"
     }
   ]
 }
