@@ -14,6 +14,19 @@ claude plugin install rex-reader@claude-workshop
 A marketplace added from a folder is read from that folder: edit a plugin here
 and run `/reload-plugins` in a session to pick up the change.
 
+## Use with pi
+
+The repository is also a [pi](https://github.com/earendil-works/pi) package.
+Install it from GitHub or from a clone:
+
+```sh
+pi install git:github.com/trekdemo/claude-workshop
+pi install ~/projects/claude-workshop
+```
+
+pi gets the skills only: every `plugins/*/skills` folder, declared under `pi`
+in `package.json`. Hooks, agents and mods are Claude-only for now.
+
 ## Plugins
 
 | Plugin | What it does |

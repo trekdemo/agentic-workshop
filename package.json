@@ -1,0 +1,9 @@
+{
+  "name": "claude-workshop",
+  "private": true,
+  "description": "Geri's agent skills, packaged for the pi coding agent",
+  "keywords": ["pi-package"],
+  "pi": {
+    "skills": ["./plugins/*/skills"]
+  }
+}
