@@ -13,9 +13,9 @@
       "description": "Open Claude's replies in a floating Rex window rendered with https://mddog.dev"
     },
     {
-      "name": "my-skills",
-      "source": "./plugins/my-skills",
-      "description": "Personal skills"
+      "name": "trekdemo",
+      "source": "./plugins/trekdemo",
+      "description": "Geri's own skills"
     },
     {
       "name": "mattpocock-skills",
