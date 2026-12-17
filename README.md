@@ -24,6 +24,16 @@ and run `/reload-plugins` in a session to pick up the change.
 | `atomic-commits` | Reference: [thoughtbot/atomic-commits-plugin](https://github.com/thoughtbot/atomic-commits-plugin) |
 | `find-skills` | Reference: `skills/find-skills` in [vercel-labs/skills](https://github.com/vercel-labs/skills) |
 
+## Set up my laptops
+
+`bin/setup` installs everything at once. It registers the folder as the
+`claude-workshop` marketplace and installs every plugin listed in
+`.claude-plugin/marketplace.json`.
+
+Rerun it after a `git pull` to install new plugins and move referenced ones to
+their new pins; `bin/setup --prune` also uninstalls plugins the marketplace no
+longer lists.
+
 ## Add a plugin
 
 1. `cp -R templates/mod plugins/<name>` (or `templates/skill-pack`).
