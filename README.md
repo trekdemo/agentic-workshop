@@ -24,7 +24,8 @@ pi install git:github.com/trekdemo/claude-workshop
 pi install ~/projects/claude-workshop
 ```
 
-`bin/setup-pi` does the second one for you (see below).
+`bin/setup-pi` runs the second one for you (see below). pi reads the skills
+from the clone, so a `git pull` needs no reinstall.
 
 pi gets the skills only: every `plugins/*/skills` folder, declared under `pi`
 in `package.json`. Hooks, agents, mods and the referenced plugins are
@@ -51,12 +52,13 @@ then runs `bin/setup-<harness>` for every harness on the laptop. A harness
 counts when `<harness> --version` works; the others are skipped.
 
 - `bin/setup-claude` registers the folder as the `claude-workshop` marketplace
-  and installs every plugin listed in `.claude-plugin/marketplace.json`.
+  and installs or updates every plugin listed in
+  `.claude-plugin/marketplace.json`.
 - `bin/setup-pi` installs the clone as a pi package.
 
 Rerun it after a `git pull` to install new plugins and move referenced ones to
-their new pins. `bin/setup --prune` also uninstalls plugins the marketplace no
-longer lists, and drops pi entries for other clones of this repo. Each
+their new pins. It never uninstalls anything: remove a plugin the marketplace
+no longer lists with `claude plugin uninstall <name>@claude-workshop`. Each
 `bin/setup-<harness>` also runs on its own.
 
 ## Add a plugin

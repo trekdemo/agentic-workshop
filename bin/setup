@@ -1,49 +1,18 @@
 #!/usr/bin/env bash
-# Set up this repository and install its plugins into every agent harness on
-# this laptop. Each harness has its own script, bin/setup-<harness>; this one
-# runs those whose harness works here (`<harness> --version` succeeds). Safe to
-# rerun after a pull.
-#
-#   bin/setup           set up the repository, then run every bin/setup-<harness>
-#   bin/setup --prune   also pass --prune, to remove what this repo no longer lists
+# Set up this repository, then run bin/setup-<harness> for each harness on this laptop.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
+cd -P "$(dirname "$0")/.."
 
-die() { echo "setup: $*" >&2; exit 1; }
+git config core.hooksPath .githooks
+command -v gitleaks >/dev/null || echo "warning: gitleaks is missing (brew install gitleaks); the pre-commit hook refuses commits without it"
 
-args=()
-case "${1:-}" in
-  --prune) args=(--prune) ;;
-  "") ;;
-  *) die "unknown option: $1 (try --prune)" ;;
-esac
-
-# --- the repository's own git hooks ---------------------------------------------
-
-# The pre-commit hook scans staged changes for secrets with gitleaks.
-git -C "$ROOT" config core.hooksPath .githooks
-command -v gitleaks >/dev/null || echo "setup: install gitleaks (brew install gitleaks); commits are refused without it." >&2
-
-# --- the harnesses ----------------------------------------------------------------
-
-# `command -v` is not enough: a version manager's shim can be on PATH for a tool
-# it has no version of, and then fails when run.
-skipped=() failed=()
-for script in "$ROOT"/bin/setup-*; do
-  [[ -x "$script" ]] || continue
-  harness="${script##*/setup-}"
-  if ! "$harness" --version >/dev/null 2>&1; then
-    skipped+=("$harness")
-    continue
+for script in bin/setup-*; do
+  harness="${script#bin/setup-}"
+  # Not `command -v`: a mise shim exists even when no version is set.
+  if "$harness" --version >/dev/null 2>&1; then
+    "$script"
+  else
+    echo "skipping $harness"
   fi
-  "$script" ${args[@]+"${args[@]}"} || failed+=("$harness")
 done
-
-if ((${#skipped[@]})); then
-  echo
-  echo "setup: skipped ${skipped[*]}: not installed, or \`<name> --version\` fails."
-fi
-if ((${#failed[@]})); then
-  die "failed: ${failed[*]}"
-fi
