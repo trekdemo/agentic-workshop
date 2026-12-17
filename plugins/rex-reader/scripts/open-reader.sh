@@ -1,11 +1,14 @@
 #!/bin/sh
 # Reads markdown on stdin and shows it with mdd in a floating Rex layer
-# over the window that holds this Claude session's block.
+# over the window that holds this agent session's block.
+#
+# Usage: open-reader.sh [DATA_DIR]
+# DATA_DIR keeps the last ten replies; it defaults to $TMPDIR.
 set -eu
 
 : "${REX_BLOCK:?not running inside a Rex terminal}"
 
-dir="${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}}"
+dir="${1:-${TMPDIR:-/tmp}}"
 mkdir -p "$dir"
 file="$dir/reply-$(date +%s).md"
 cat >"$file"

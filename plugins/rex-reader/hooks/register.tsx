@@ -17,7 +17,7 @@ async function openReader($: EngineInterface, text: string) {
   }
   const env = await $.process.hookEnv()
   const result = await $.process.run(
-    ['sh', '-c', 'exec "$CLAUDE_PLUGIN_ROOT/scripts/open-reader.sh"'],
+    ['sh', '-c', 'exec "$CLAUDE_PLUGIN_ROOT/scripts/open-reader.sh" "$CLAUDE_PLUGIN_DATA"'],
     { env, stdin: text },
   )
   if (result.exitCode !== 0) {
