@@ -1,9 +1,13 @@
 {
   "name": "claude-workshop",
   "private": true,
-  "description": "Geri's agent skills, packaged for the pi coding agent",
+  "description": "Geri's agent skills and extensions, packaged for the pi coding agent",
   "keywords": ["pi-package"],
   "pi": {
-    "skills": ["./plugins/*/skills"]
+    "skills": ["./plugins/*/skills"],
+    "extensions": ["./plugins/*/pi/extensions/*.ts"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
   }
 }

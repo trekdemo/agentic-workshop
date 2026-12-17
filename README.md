@@ -27,9 +27,10 @@ pi install ~/projects/claude-workshop
 `bin/setup-pi` runs the second one for you (see below). pi reads the skills
 from the clone, so a `git pull` needs no reinstall.
 
-pi gets the skills only: every `plugins/*/skills` folder, declared under `pi`
-in `package.json`. Hooks, agents, mods and the referenced plugins are
-Claude-only for now.
+pi loads every `plugins/*/skills` folder and every
+`plugins/*/pi/extensions/*.ts` file, declared under `pi` in `package.json`.
+Claude hooks, agents and mods don't load in pi, and neither do the referenced
+plugins: `bin/setup-pi` installs only this repository.
 
 ## Plugins
 
