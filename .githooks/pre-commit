@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuse a commit whose staged changes contain a secret.
+# Bypass a false positive once with `git commit --no-verify`, or for good
+# with a `gitleaks:allow` comment on the line.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed (brew install gitleaks); commit refused." >&2
+  echo "pre-commit: install it, or commit with --no-verify to skip the scan." >&2
+  exit 1
+fi
+exec gitleaks git --pre-commit --staged --redact --no-banner --verbose

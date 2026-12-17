@@ -27,6 +27,12 @@ done
 
 NAME="$(jq -r .name "$MANIFEST")"
 
+# --- the repository's own git hooks ---------------------------------------------
+
+# The pre-commit hook scans staged changes for secrets with gitleaks.
+git -C "$ROOT" config core.hooksPath .githooks
+command -v gitleaks >/dev/null || echo "setup: install gitleaks (brew install gitleaks); commits are refused without it." >&2
+
 # --- the marketplace ----------------------------------------------------------
 
 step "Marketplace $NAME → $ROOT"
