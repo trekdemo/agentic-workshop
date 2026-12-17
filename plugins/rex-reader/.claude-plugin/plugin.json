@@ -1,0 +1,6 @@
+{
+  "name": "rex-reader",
+  "version": "0.1.0",
+  "description": "Open Claude's last reply in a floating Rex window rendered with mdd",
+  "types": "./types/index.d.ts"
+}

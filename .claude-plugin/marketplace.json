@@ -1,0 +1,12 @@
+{
+  "name": "claude-workshop",
+  "owner": { "name": "Geri" },
+  "metadata": { "description": "Geri's own Claude Code mods and skills" },
+  "plugins": [
+    {
+      "name": "rex-reader",
+      "source": "./plugins/rex-reader",
+      "description": "Open Claude's replies in a floating Rex window rendered with mdd"
+    }
+  ]
+}
