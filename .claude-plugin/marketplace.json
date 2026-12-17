@@ -57,6 +57,37 @@
       "name": "rails",
       "source": "./plugins/rails",
       "description": "Ruby and Rails agents, and a hook that makes Claude generate migrations with bin/rails"
+    },
+    {
+      "name": "plannotator",
+      "description": "Plannotator skills: plan, code review, annotate and annotate-last (needs the plannotator CLI)",
+      "homepage": "https://github.com/backnotprop/plannotator",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/backnotprop/plannotator.git",
+        "path": "apps/skills",
+        "sha": "17a229d6884ee58bf9cfd85ed268950116bab623"
+      },
+      "skills": [
+        "./core/plannotator",
+        "./claude/plannotator-review",
+        "./claude/plannotator-last",
+        "./claude/plannotator-annotate"
+      ]
+    },
+    {
+      "name": "playwright-cli",
+      "description": "Drive a browser with the playwright-cli tool",
+      "homepage": "https://github.com/microsoft/playwright-cli",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/microsoft/playwright-cli.git",
+        "path": "skills",
+        "sha": "d959ce0253a77c2d3762a7d723991c27b42911b4"
+      },
+      "skills": [
+        "./playwright-cli"
+      ]
     }
   ]
 }

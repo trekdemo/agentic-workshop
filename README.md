@@ -24,6 +24,8 @@ and run `/reload-plugins` in a session to pick up the change.
 | `atomic-commits` | Reference: [thoughtbot/atomic-commits-plugin](https://github.com/thoughtbot/atomic-commits-plugin) |
 | `find-skills` | Reference: `skills/find-skills` in [vercel-labs/skills](https://github.com/vercel-labs/skills) |
 | `rails` | Ruby/Rails agents, and a hook that makes Claude run `bin/rails generate migration` instead of writing migration files |
+| `plannotator` | Reference: Plannotator skills from [backnotprop/plannotator](https://github.com/backnotprop/plannotator) (needs the `plannotator` CLI) |
+| `playwright-cli` | Reference: `skills/playwright-cli` in [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli) |
 
 ## Set up my laptops
 
