@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Install every plugin this marketplace lists into Claude Code, from wherever
+# the repository was cloned. bin/setup runs it when claude is installed. Safe
+# to rerun: after a pull, it adds what is new and moves what is installed to
+# the commit or folder the marketplace names now.
+#
+#   bin/setup-claude           add or refresh the marketplace, install and update plugins
+#   bin/setup-claude --prune   also uninstall plugins this marketplace no longer lists
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
+MANIFEST="$ROOT/.claude-plugin/marketplace.json"
+
+die() { echo "setup-claude: $*" >&2; exit 1; }
+step() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+
+PRUNE=false
+case "${1:-}" in
+  --prune) PRUNE=true ;;
+  "") ;;
+  *) die "unknown option: $1 (try --prune)" ;;
+esac
+
+for tool in claude jq; do
+  command -v "$tool" >/dev/null || die "$tool is required"
+done
+[[ -f "$MANIFEST" ]] || die "no marketplace at $MANIFEST"
+
+NAME="$(jq -r .name "$MANIFEST")"
+
+# --- the marketplace ----------------------------------------------------------
+
+step "Marketplace $NAME → $ROOT"
+
+registered="$(claude plugin marketplace list --json |
+  jq -c --arg n "$NAME" '.[] | select(.name == $n)')"
+registered_path="$(jq -r '.path // empty' <<<"$registered")"
+
+if [[ -z "$registered" ]]; then
+  claude plugin marketplace add "$ROOT"
+elif [[ "$(jq -r .source <<<"$registered")" == directory ]] &&
+     [[ "$(cd "$registered_path" 2>/dev/null && pwd -P)" == "$ROOT" ]]; then
+  claude plugin marketplace update "$NAME"
+else
+  # Registered from another place (an old clone, or GitHub): point it here.
+  # Removing it can uninstall its plugins; the loop below installs them again.
+  echo "Registered from $(jq -r '.path // .repo // .url // .source' <<<"$registered"); moving it here."
+  claude plugin marketplace remove "$NAME"
+  claude plugin marketplace add "$ROOT"
+fi
+
+# --- the plugins ----------------------------------------------------------------
+
+installed="$(claude plugin list --json)"
+is_installed() { jq -e --arg id "$1" 'any(.[]; .id == $id)' <<<"$installed" >/dev/null; }
+is_disabled() { jq -e --arg id "$1" 'any(.[]; .id == $id and .enabled == false)' <<<"$installed" >/dev/null; }
+
+added=() updated=() disabled=() failed=()
+
+step "Plugins"
+while read -r plugin; do
+  id="$plugin@$NAME"
+  if is_installed "$id"; then
+    if claude plugin update "$id" >/dev/null 2>&1; then
+      updated+=("$plugin")
+    else
+      failed+=("$plugin (update)")
+    fi
+    is_disabled "$id" && disabled+=("$plugin")
+  else
+    if claude plugin install "$id" --scope user >/dev/null 2>&1; then
+      added+=("$plugin")
+    else
+      failed+=("$plugin (install)")
+    fi
+  fi
+done < <(jq -r '.plugins[].name' "$MANIFEST")
+
+# Installed from this marketplace, but no longer listed in it.
+stale=()
+while read -r id; do
+  [[ -n "$id" ]] && stale+=("${id%@*}")
+done < <(jq -r --arg n "$NAME" --slurpfile m "$MANIFEST" '
+  [$m[0].plugins[].name] as $listed
+  | .[] | select(.id | endswith("@" + $n))
+  | select((.id | rtrimstr("@" + $n)) as $p | $listed | index($p) | not)
+  | .id' <<<"$installed")
+
+if $PRUNE; then
+  for plugin in ${stale[@]+"${stale[@]}"}; do
+    claude plugin uninstall "$plugin@$NAME" >/dev/null 2>&1 && echo "removed   $plugin"
+  done
+fi
+
+# --- summary -----------------------------------------------------------------------
+
+list() { local label="$1"; shift; (($#)) && printf '%-10s %s\n' "$label" "$*"; return 0; }
+list installed ${added[@]+"${added[@]}"}
+list updated ${updated[@]+"${updated[@]}"}
+list disabled ${disabled[@]+"${disabled[@]}"}
+if ! $PRUNE; then list stale ${stale[@]+"${stale[@]}"}; fi
+list FAILED ${failed[@]+"${failed[@]}"}
+
+if ((${#disabled[@]})); then
+  echo "Disabled plugins stay disabled: claude plugin enable <name>@$NAME"
+fi
+if ! $PRUNE && ((${#stale[@]})); then
+  echo "Stale plugins are no longer listed here: rerun with --prune to uninstall them."
+fi
+if ((${#failed[@]})); then
+  echo "Rerun the failed ones by hand to see why: claude plugin install <name>@$NAME"
+  exit 1
+fi
+echo
+echo "Done. Run /reload-plugins in open Claude sessions."

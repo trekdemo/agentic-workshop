@@ -1,31 +1,23 @@
 #!/usr/bin/env bash
-# Install every plugin this marketplace lists, from wherever the repository
-# was cloned. Safe to rerun: after a pull, it adds what is new and moves what
-# is installed to the commit or folder the marketplace names now.
+# Set up this repository and install its plugins into every agent harness on
+# this laptop. Each harness has its own script, bin/setup-<harness>; this one
+# runs those whose harness works here (`<harness> --version` succeeds). Safe to
+# rerun after a pull.
 #
-#   bin/setup           add or refresh the marketplace, install and update plugins
-#   bin/setup --prune   also uninstall plugins this marketplace no longer lists
+#   bin/setup           set up the repository, then run every bin/setup-<harness>
+#   bin/setup --prune   also pass --prune, to remove what this repo no longer lists
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
-MANIFEST="$ROOT/.claude-plugin/marketplace.json"
 
 die() { echo "setup: $*" >&2; exit 1; }
-step() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 
-PRUNE=false
+args=()
 case "${1:-}" in
-  --prune) PRUNE=true ;;
+  --prune) args=(--prune) ;;
   "") ;;
   *) die "unknown option: $1 (try --prune)" ;;
 esac
-
-for tool in claude jq; do
-  command -v "$tool" >/dev/null || die "$tool is required"
-done
-[[ -f "$MANIFEST" ]] || die "no marketplace at $MANIFEST"
-
-NAME="$(jq -r .name "$MANIFEST")"
 
 # --- the repository's own git hooks ---------------------------------------------
 
@@ -33,88 +25,25 @@ NAME="$(jq -r .name "$MANIFEST")"
 git -C "$ROOT" config core.hooksPath .githooks
 command -v gitleaks >/dev/null || echo "setup: install gitleaks (brew install gitleaks); commits are refused without it." >&2
 
-# --- the marketplace ----------------------------------------------------------
+# --- the harnesses ----------------------------------------------------------------
 
-step "Marketplace $NAME → $ROOT"
-
-registered="$(claude plugin marketplace list --json |
-  jq -c --arg n "$NAME" '.[] | select(.name == $n)')"
-registered_path="$(jq -r '.path // empty' <<<"$registered")"
-
-if [[ -z "$registered" ]]; then
-  claude plugin marketplace add "$ROOT"
-elif [[ "$(jq -r .source <<<"$registered")" == directory ]] &&
-     [[ "$(cd "$registered_path" 2>/dev/null && pwd -P)" == "$ROOT" ]]; then
-  claude plugin marketplace update "$NAME"
-else
-  # Registered from another place (an old clone, or GitHub): point it here.
-  # Removing it can uninstall its plugins; the loop below installs them again.
-  echo "Registered from $(jq -r '.path // .repo // .url // .source' <<<"$registered"); moving it here."
-  claude plugin marketplace remove "$NAME"
-  claude plugin marketplace add "$ROOT"
-fi
-
-# --- the plugins ----------------------------------------------------------------
-
-installed="$(claude plugin list --json)"
-is_installed() { jq -e --arg id "$1" 'any(.[]; .id == $id)' <<<"$installed" >/dev/null; }
-is_disabled() { jq -e --arg id "$1" 'any(.[]; .id == $id and .enabled == false)' <<<"$installed" >/dev/null; }
-
-added=() updated=() disabled=() failed=()
-
-step "Plugins"
-while read -r plugin; do
-  id="$plugin@$NAME"
-  if is_installed "$id"; then
-    if claude plugin update "$id" >/dev/null 2>&1; then
-      updated+=("$plugin")
-    else
-      failed+=("$plugin (update)")
-    fi
-    is_disabled "$id" && disabled+=("$plugin")
-  else
-    if claude plugin install "$id" --scope user >/dev/null 2>&1; then
-      added+=("$plugin")
-    else
-      failed+=("$plugin (install)")
-    fi
+# `command -v` is not enough: a version manager's shim can be on PATH for a tool
+# it has no version of, and then fails when run.
+skipped=() failed=()
+for script in "$ROOT"/bin/setup-*; do
+  [[ -x "$script" ]] || continue
+  harness="${script##*/setup-}"
+  if ! "$harness" --version >/dev/null 2>&1; then
+    skipped+=("$harness")
+    continue
   fi
-done < <(jq -r '.plugins[].name' "$MANIFEST")
+  "$script" ${args[@]+"${args[@]}"} || failed+=("$harness")
+done
 
-# Installed from this marketplace, but no longer listed in it.
-stale=()
-while read -r id; do
-  [[ -n "$id" ]] && stale+=("${id%@*}")
-done < <(jq -r --arg n "$NAME" --slurpfile m "$MANIFEST" '
-  [$m[0].plugins[].name] as $listed
-  | .[] | select(.id | endswith("@" + $n))
-  | select((.id | rtrimstr("@" + $n)) as $p | $listed | index($p) | not)
-  | .id' <<<"$installed")
-
-if $PRUNE; then
-  for plugin in ${stale[@]+"${stale[@]}"}; do
-    claude plugin uninstall "$plugin@$NAME" >/dev/null 2>&1 && echo "removed   $plugin"
-  done
-fi
-
-# --- summary -----------------------------------------------------------------------
-
-list() { local label="$1"; shift; (($#)) && printf '%-10s %s\n' "$label" "$*"; return 0; }
-list installed ${added[@]+"${added[@]}"}
-list updated ${updated[@]+"${updated[@]}"}
-list disabled ${disabled[@]+"${disabled[@]}"}
-if ! $PRUNE; then list stale ${stale[@]+"${stale[@]}"}; fi
-list FAILED ${failed[@]+"${failed[@]}"}
-
-if ((${#disabled[@]})); then
-  echo "Disabled plugins stay disabled: claude plugin enable <name>@$NAME"
-fi
-if ! $PRUNE && ((${#stale[@]})); then
-  echo "Stale plugins are no longer listed here: rerun with --prune to uninstall them."
+if ((${#skipped[@]})); then
+  echo
+  echo "setup: skipped ${skipped[*]}: not installed, or \`<name> --version\` fails."
 fi
 if ((${#failed[@]})); then
-  echo "Rerun the failed ones by hand to see why: claude plugin install <name>@$NAME"
-  exit 1
+  die "failed: ${failed[*]}"
 fi
-echo
-echo "Done. Run /reload-plugins in open Claude sessions."
