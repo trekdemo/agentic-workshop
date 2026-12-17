@@ -64,20 +64,7 @@ no longer lists with `claude plugin uninstall <name>@claude-workshop`. Each
 
 ## Add a plugin
 
-1. `cp -R templates/mod plugins/<name>` (or `templates/skill-pack`).
-2. Set `name` in its `.claude-plugin/plugin.json`.
-3. Add an entry to `.claude-plugin/marketplace.json` with
-   `"source": "./plugins/<name>"`.
-4. `claude plugin validate plugins/<name>` and `claude plugin validate .`
-
-## Layout
-
-```
-.claude-plugin/marketplace.json   the catalog: one entry per plugin
-plugins/<name>/                   one plugin per folder
-  .claude-plugin/plugin.json      name, version, description
-  hooks/                          a mod's hooks module (hooks.json + register.tsx)
-  skills/<skill>/SKILL.md         skills the plugin ships
-templates/mod/                    starting point for a new mod
-templates/skill-pack/             starting point for a plugin of skills
-```
+See [`plugins/README.md`](plugins/README.md) for the plugin layout, the rules
+for sharing code between Claude and pi, and the steps to add a plugin.
+Start from `templates/skill-pack` (skills) or `templates/mod` (hooks and
+extensions).
