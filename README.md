@@ -26,6 +26,7 @@ and run `/reload-plugins` in a session to pick up the change.
 | `rails` | Ruby/Rails agents, and a hook that makes Claude run `bin/rails generate migration` instead of writing migration files |
 | `plannotator` | Reference: Plannotator skills from [backnotprop/plannotator](https://github.com/backnotprop/plannotator) (needs the `plannotator` CLI) |
 | `playwright-cli` | Reference: `skills/playwright-cli` in [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli) |
+| `iterate-on-docs` | Reference: [jessitron/iterate-on-docs](https://github.com/jessitron/iterate-on-docs): refine a document by trading turns with Claude |
 
 ## Set up my laptops
 
