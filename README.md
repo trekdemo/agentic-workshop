@@ -60,7 +60,6 @@ plugins: `bin/setup-pi` installs only this repository.
 | --- | --- |
 | `mattpocock-skills` | Reference: [mattpocock/skills](https://github.com/mattpocock/skills) |
 | `atomic-commits` | Reference: [thoughtbot/atomic-commits-plugin](https://github.com/thoughtbot/atomic-commits-plugin) |
-| `find-skills` | Reference: `skills/find-skills` in [vercel-labs/skills](https://github.com/vercel-labs/skills) |
 | `plannotator` | Reference: Plannotator skills from [backnotprop/plannotator](https://github.com/backnotprop/plannotator) (needs the `plannotator` CLI) |
 | `playwright-cli` | Reference: `skills/playwright-cli` in [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli) |
 | `iterate-on-docs` | Reference: [jessitron/iterate-on-docs](https://github.com/jessitron/iterate-on-docs): refine a document by trading turns with Claude |

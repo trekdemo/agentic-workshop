@@ -42,18 +42,6 @@
       "homepage": "https://github.com/thoughtbot/atomic-commits-plugin"
     },
     {
-      "name": "find-skills",
-      "description": "Discover and install agent skills (vercel-labs/skills)",
-      "source": {
-        "source": "url",
-        "url": "https://github.com/vercel-labs/skills.git",
-        "sha": "97dc068369c333513f644050f39315cb745d73d4"
-      },
-      "skills": [
-        "./skills/find-skills"
-      ]
-    },
-    {
       "name": "rails",
       "source": "./plugins/rails",
       "description": "Ruby and Rails agents, and a hook that makes Claude generate migrations with bin/rails"
