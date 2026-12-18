@@ -1,5 +1,5 @@
 {
-  "name": "claude-workshop",
+  "name": "agentic-workshop",
   "private": true,
   "description": "Geri's agent skills and extensions, packaged for the pi coding agent",
   "keywords": ["pi-package"],

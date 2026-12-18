@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Register this folder as the claude-workshop marketplace and install or update
-# every plugin it lists. Safe to rerun.
+# Register this folder as the agentic-workshop marketplace and install or
+# update every plugin it lists. Safe to rerun.
 set -euo pipefail
 
 cd -P "$(dirname "$0")/.."
 
 claude plugin marketplace add "$PWD"
-claude plugin marketplace update claude-workshop
+claude plugin marketplace update agentic-workshop
 
 for plugin in $(jq -r '.plugins[].name' .claude-plugin/marketplace.json); do
-  claude plugin install "$plugin@claude-workshop"
+  claude plugin install "$plugin@agentic-workshop"
   # install skips a plugin that is already installed; update moves it to the new pin.
-  claude plugin update "$plugin@claude-workshop"
+  claude plugin update "$plugin@agentic-workshop"
 done
